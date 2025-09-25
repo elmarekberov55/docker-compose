@@ -1,0 +1,13 @@
+services:
+  web:
+    image: nginx
+    container_name: nginx_test
+    restart: always
+    ports:
+      - "8080:80"
+    networks:
+      - mynetwork
+
+networks:
+  mynetwork:
+    driver: bridge
