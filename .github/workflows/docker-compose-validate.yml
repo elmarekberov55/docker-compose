@@ -1,0 +1,37 @@
+name: Docker Compose Validation
+
+on:
+  push:
+    branches: [ main, develop ]
+    paths:
+      - 'docker-compose*.yaml'
+      - 'docker-compose*.yml'
+      - '.github/workflows/docker-compose-validate.yml'
+  pull_request:
+    branches: [ main, develop ]
+    paths:
+      - 'docker-compose*.yaml'
+      - 'docker-compose*.yml'
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    name: Validate Docker Compose Configuration
+    
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+      
+      - name: Install Docker Compose
+        run: |
+          sudo curl -L "https://github.com/docker/compose/releases/latest/download/docker-compose-$(uname -s)-$(uname -m)" -o /usr/local/bin/docker-compose
+          sudo chmod +x /usr/local/bin/docker-compose
+          docker-compose --version
+      
+      - name: Validate docker-compose.yaml
+        run: docker-compose config > /dev/null
+        continue-on-error: false
+      
+      - name: Validation successful
+        if: success()
+        run: echo "✓ Docker Compose configuration is valid"
